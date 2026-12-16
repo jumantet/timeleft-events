@@ -189,6 +189,7 @@ With more time I'd add:
    before users do.
 8. Maestro E2E tests in CI, and EAS builds/updates per PR.
 9. Add some way to add an event to a calendar, allow users to see the events they booked for, some other features to figure out with product team.
+10. Regarding the ci deployment, I would have setup a development build on the eas project I init in order to get a dev build to test on real device (both iOS/android) + use eas hosting to get an url to share with testers
 
 ---
 
