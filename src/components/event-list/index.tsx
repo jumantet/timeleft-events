@@ -60,6 +60,8 @@ export type EventListProps = {
   hasMore?: boolean;
   onEndReached?: () => void;
   onPressEvent?: (event: TimeleftEvent) => void;
+  /** Every event is over (the Past list): the cards say so, even where the feed doesn't. */
+  over?: boolean;
   /** Shown instead of the default "No events for now" when `events` is empty. */
   empty?: ReactElement;
 };
@@ -88,6 +90,7 @@ export function EventList({
   hasMore = false,
   onEndReached,
   onPressEvent,
+  over = false,
   empty,
 }: EventListProps) {
   const t = useTranslate(eventListTranslations);
@@ -129,13 +132,14 @@ export function EventList({
             <EventCard
               event={item.event}
               dateFormat={dateFormat}
+              isOver={over}
               onPress={onPressEvent}
             />
           </View>
         )}
       </Reveal>
     ),
-    [reveal, reduceMotion, t, dateFormat, onPressEvent],
+    [reveal, reduceMotion, t, dateFormat, over, onPressEvent],
   );
 
   return (

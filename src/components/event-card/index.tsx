@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { CategoryTile } from "@/components/category-tile";
 import { ProgressBar } from "@/components/progress-bar";
 import { Text } from "@/components/text";
+import { useEventTypeName } from "@/hooks/use-event-type-name";
 import { useTranslate, type Translate } from "@/lib/i18n";
 import {
   colors,
@@ -14,7 +15,6 @@ import {
   shadows,
   sizes,
   spacing,
-  type EventCategory,
 } from "@/theme";
 import type { EventStatus, TimeleftEvent } from "@/types/event";
 import { getAvailability } from "@/utils/events/availability";
@@ -23,20 +23,12 @@ import {
   formatEventDate,
   formatEventLocation,
   formatEventTime,
-  formatTypeName,
   getEventCategory,
 } from "@/utils/events/format-event";
 
 import { eventCardTranslations } from "./i18n";
 
 type Messages = (typeof eventCardTranslations)["en"];
-
-const CATEGORY_KEYS = {
-  dinner: "categoryDinner",
-  drinks: "categoryDrinks",
-  run: "categoryRun",
-  coffee: "categoryCoffee",
-} as const satisfies Record<EventCategory, keyof Messages>;
 
 const STATUS_KEYS = {
   upcoming: "statusUpcoming",
@@ -49,6 +41,8 @@ export type EventCardProps = {
   event: TimeleftEvent;
   /** The user's date settings, from `useDateFormat`. */
   dateFormat?: DateFormat;
+  /** Over by the clock even if the feed still calls it upcoming: the Past list. */
+  isOver?: boolean;
   /** Receives the event, so a list can pass one stable callback to every card. */
   onPress?: (event: TimeleftEvent) => void;
 };
@@ -61,23 +55,25 @@ export type EventCardProps = {
 export const EventCard = memo(function EventCard({
   event,
   dateFormat,
+  isOver: overByClock = false,
   onPress,
 }: EventCardProps) {
   const t = useTranslate(eventCardTranslations);
+  const typeName = useEventTypeName();
   const category = getEventCategory(event.type);
-  const type = category
-    ? t(CATEGORY_KEYS[category])
-    : formatTypeName(event.type);
+  const type = typeName(event.type);
   const date = formatEventDate(event.timestamp, dateFormat);
   const time = formatEventTime(event.timestamp, dateFormat);
   const location = formatEventLocation(event.zone);
-  const status = t(STATUS_KEYS[event.status]);
+  const isOver = overByClock || event.status === "past";
+  const shownStatus = isOver ? "past" : event.status;
+  const status = t(STATUS_KEYS[shownStatus]);
   const availability = getAvailability(event);
   const booked = t("booked", {
     booked: event.booked,
     capacity: event.capacity,
   });
-  const isClosed = event.status === "past" || event.status === "cancelled";
+  const isClosed = isOver || event.status === "cancelled";
   const seats = isClosed ? booked : formatSpotsLeft(t, availability);
   const seatsColor =
     !isClosed && (availability.isFull || availability.isAlmostFull)
@@ -126,10 +122,10 @@ export const EventCard = memo(function EventCard({
       </View>
 
       <View style={styles.footer}>
-        {event.status === "upcoming" ? null : (
+        {shownStatus === "upcoming" ? null : (
           <StatusChip
             label={status}
-            isCancelled={event.status === "cancelled"}
+            isCancelled={shownStatus === "cancelled"}
           />
         )}
         <ProgressBar value={availability.fillRatio} style={styles.bar} />

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { useState } from "react";
 
-import { setDeviceLanguage } from "../../../test/localization";
+import { setDeviceLanguage } from "../../../../../test/localization";
 import { useCurrentCity } from "@/hooks/use-current-city";
 
 import { EventsHeader } from ".";

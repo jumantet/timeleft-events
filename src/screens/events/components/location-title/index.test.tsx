@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react-native";
 
-import { setDeviceLanguage } from "../../../test/localization";
+import { setDeviceLanguage } from "../../../../../test/localization";
 
 import { LocationTitle } from ".";
 

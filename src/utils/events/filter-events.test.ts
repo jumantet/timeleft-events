@@ -3,7 +3,6 @@ import { describe, expect, it } from "@jest/globals";
 import { event } from "../../../test/fixtures/events";
 import {
   filterByCategory,
-  filterNotStarted,
   filterByPeriod,
   getCategoryOptions,
   toggle,
@@ -81,6 +80,9 @@ describe("filterByPeriod", () => {
   const now = Date.UTC(2026, 11, 16, 12);
   const options = { now, firstWeekday: 2 };
   const feed = [
+    event({ id: "last-week", date: "2026-12-09T19:00:00Z", status: "past" }),
+    // Still "upcoming" in the feed, but over by noon.
+    event({ id: "this-morning", date: "2026-12-16T08:00:00Z" }),
     event({ id: "tonight", date: "2026-12-16T20:00:00Z" }),
     event({ id: "sunday", date: "2026-12-20T19:00:00Z" }),
     event({ id: "next-monday", date: "2026-12-21T19:00:00Z" }),
@@ -89,11 +91,11 @@ describe("filterByPeriod", () => {
   const ids = (period: DatePeriod | null) =>
     filterByPeriod(feed, period, options).map((item) => item.id);
 
-  it("keeps every event with no range picked", () => {
-    expect(filterByPeriod(feed, null, options)).toBe(feed);
+  it("keeps what can still be joined with no range picked", () => {
+    expect(ids(null)).toEqual(["tonight", "sunday", "next-monday", "new-year"]);
   });
 
-  it("keeps today's events", () => {
+  it("keeps today's events still ahead", () => {
     expect(ids("today")).toEqual(["tonight"]);
   });
 
@@ -113,20 +115,8 @@ describe("filterByPeriod", () => {
       ),
     ).toEqual(["tonight"]);
   });
-});
 
-describe("filterNotStarted", () => {
-  const now = Date.UTC(2026, 11, 16, 18);
-  const feed = [
-    event({ id: "this-afternoon", date: "2026-12-16T15:00:00Z" }),
-    event({ id: "now", date: "2026-12-16T18:00:00Z" }),
-    event({ id: "tonight", date: "2026-12-16T20:00:00Z" }),
-  ];
-
-  it("leaves out the events whose time has passed", () => {
-    expect(filterNotStarted(feed, now).map((item) => item.id)).toEqual([
-      "now",
-      "tonight",
-    ]);
+  it("keeps the events that are over with the past chip, whatever the feed calls them", () => {
+    expect(ids("past")).toEqual(["last-week", "this-morning"]);
   });
 });

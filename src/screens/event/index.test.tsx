@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, userEvent } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { Alert } from "react-native";
 
 import { event } from "../../../test/fixtures/events";
 import { setDeviceLanguage } from "../../../test/localization";
 import { useEventsFeed } from "@/hooks/use-events-feed";
+import { shareEvent } from "@/utils/events/share-event";
 
 import EventScreen from ".";
 
 jest.mock("@/hooks/use-events-feed");
+jest.mock("expo-haptics");
+jest.mock("@/utils/events/share-event");
 jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
   router: { back: jest.fn(), canGoBack: jest.fn(), replace: jest.fn() },
@@ -58,12 +62,30 @@ describe("EventScreen", () => {
     expect(screen.getByRole("button", { name: "Book" })).toBeEnabled();
   });
 
-  it("can't be booked once full", async () => {
+  it("takes a waitlist once full, and lets the user leave it", async () => {
     feed({ data: { events: [{ ...dinner, booked: 6 }] } });
-
     await render(<EventScreen />);
+    const user = userEvent.setup();
 
-    expect(screen.getByRole("button", { name: "Full" })).toBeDisabled();
+    await user.press(screen.getByRole("button", { name: "Join the waitlist" }));
+
+    expect(
+      screen.getByText(
+        "You're on the waitlist. We'll let you know if a spot opens.",
+      ),
+    ).toBeOnTheScreen();
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+      Haptics.NotificationFeedbackType.Success,
+    );
+
+    await user.press(
+      screen.getByRole("button", { name: "Leave the waitlist" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Join the waitlist" }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/on the waitlist/)).not.toBeOnTheScreen();
   });
 
   it("says booking isn't open yet", async () => {
@@ -139,5 +161,47 @@ describe("EventScreen", () => {
 
     expect(screen.getByRole("header", { name: "Dîner" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Réserver" })).toBeOnTheScreen();
+  });
+
+  it("shares what, when and where with a friend", async () => {
+    jest.mocked(shareEvent).mockResolvedValue("shared");
+    feed({ data: { events: [dinner] } });
+    await render(<EventScreen />);
+
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Share this event" }));
+
+    const [id, compose] = jest.mocked(shareEvent).mock.calls[0];
+    expect(id).toBe("dinner-1");
+    expect(compose("timeleftevents://event/dinner-1")).toMatch(
+      /^Hey! I'm joining a Timeleft event, Dinner, Sunday, September 26, 2027 at .+ Here's the event: timeleftevents:\/\/event\/dinner-1$/,
+    );
+  });
+
+  it("says the link is copied where there is no share sheet", async () => {
+    jest.mocked(shareEvent).mockResolvedValue("copied");
+    feed({ data: { events: [dinner] } });
+    await render(<EventScreen />);
+
+    await userEvent
+      .setup()
+      .press(screen.getByRole("button", { name: "Share this event" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Link copied" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("can't be booked once over", async () => {
+    feed({ data: { events: [{ ...dinner, status: "past" as const }] } });
+
+    await render(<EventScreen />);
+
+    expect(screen.getByText("This event is over")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Event over" })).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Share this event" }),
+    ).not.toBeOnTheScreen();
   });
 });

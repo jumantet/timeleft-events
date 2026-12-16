@@ -2,10 +2,6 @@ import { defineTranslations } from "@/lib/i18n";
 
 export const eventCardTranslations = defineTranslations({
   en: {
-    categoryDinner: "Dinner",
-    categoryDrinks: "Drinks",
-    categoryRun: "Run",
-    categoryCoffee: "Coffee",
     statusUpcoming: "Upcoming",
     statusPast: "Past",
     statusCancelled: "Cancelled",
@@ -17,10 +13,6 @@ export const eventCardTranslations = defineTranslations({
     openHint: "Opens the event",
   },
   fr: {
-    categoryDinner: "Dîner",
-    categoryDrinks: "Apéro",
-    categoryRun: "Course",
-    categoryCoffee: "Café",
     statusUpcoming: "À venir",
     statusPast: "Passé",
     statusCancelled: "Annulé",

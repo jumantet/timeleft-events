@@ -258,6 +258,39 @@ describe("EventsScreen", () => {
     jest.mocked(Date.now).mockRestore();
   });
 
+  it("shows the events that are over with the Past chip, the latest first", async () => {
+    // Wednesday, December 16, 2026, 12:00 (tests run in UTC).
+    jest.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 16, 12));
+    feed({
+      data: {
+        events: [
+          event({
+            id: "december",
+            date: "2026-12-09T19:00:00Z",
+            status: "past",
+          }),
+          event({
+            id: "november",
+            date: "2026-11-20T19:00:00Z",
+            status: "past",
+          }),
+          event({ id: "tonight", date: "2026-12-16T20:00:00Z" }),
+        ],
+      },
+    });
+    await render(<EventsScreen />);
+    expect(cards()).toHaveLength(1);
+
+    await userEvent.setup().press(screen.getByRole("radio", { name: "Past" }));
+
+    expect(cards().map((card) => card.props.accessibilityLabel)).toEqual([
+      expect.stringContaining("December 9"),
+      expect.stringContaining("November 20"),
+    ]);
+
+    jest.mocked(Date.now).mockRestore();
+  });
+
   describe("category filters", () => {
     const dinner = event({ id: "dinner", type: "dinner" });
     const run = event({ id: "run", type: "run" });

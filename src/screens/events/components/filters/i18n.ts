@@ -7,10 +7,7 @@ export const eventFiltersTranslations = defineTranslations({
     today: "Today",
     week: "This week",
     month: "This month",
-    dinner: "Dinner",
-    drinks: "Drinks",
-    run: "Run",
-    coffee: "Coffee",
+    past: "Past",
   },
   fr: {
     filters: "Filtres",
@@ -18,9 +15,6 @@ export const eventFiltersTranslations = defineTranslations({
     today: "Aujourd’hui",
     week: "Cette semaine",
     month: "Ce mois-ci",
-    dinner: "Dîner",
-    drinks: "Apéro",
-    run: "Course",
-    coffee: "Café",
+    past: "Passés",
   },
 });

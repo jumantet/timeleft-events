@@ -1,37 +1,29 @@
-import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { Button } from "@/components/button";
-import { EventCardSkeleton } from "@/components/event-card-skeleton";
-import { EventFilters } from "@/components/event-filters";
-import { eventFiltersTranslations } from "@/components/event-filters/i18n";
-import { EventsHeader } from "@/components/events-header";
 import { EventList } from "@/components/event-list";
-import { Text } from "@/components/text";
+import { EventListSkeleton } from "@/components/event-list-skeleton";
+import { ScreenMessage } from "@/components/screen-message";
+import { ScrollEdge } from "@/components/scroll-edge";
 import { useDateFormat } from "@/hooks/use-date-format";
+import { typeNamesInEveryLanguage } from "@/hooks/use-event-type-name";
 import { useEventsFeed } from "@/hooks/use-events-feed";
 import { usePagination } from "@/hooks/use-pagination";
-import { LANGUAGES, useTranslate } from "@/lib/i18n";
-import {
-  colors,
-  gradients,
-  layout,
-  spacing,
-  type EventCategory,
-} from "@/theme";
+import { useTranslate } from "@/lib/i18n";
+import { colors, layout, spacing, type EventCategory } from "@/theme";
 import type { TimeleftEvent } from "@/types/event";
 import {
   filterByCategory,
-  filterNotStarted,
   filterByPeriod,
   getCategoryOptions,
   type DatePeriod,
 } from "@/utils/events/filter-events";
-import { getEventCategory } from "@/utils/events/format-event";
 import { orderByDate } from "@/utils/events/group-by-week";
 import { buildSearchIndex, searchEvents } from "@/utils/events/search-events";
+import { openEvent } from "@/utils/navigation";
 
+import { EventFilters } from "./components/filters";
+import { EventsHeader } from "./components/header";
 import { eventsScreenTranslations } from "./i18n";
 
 const NO_EVENTS: readonly TimeleftEvent[] = [];
@@ -67,15 +59,11 @@ export default function EventsScreen() {
   const [period, setPeriod] = useState<DatePeriod | null>(null);
   const [categories, setCategories] = useState<EventCategory[]>([]);
 
-  // Events whose time has passed are left out: checked again whenever the feed loads.
-  const events = useMemo(
-    () => (data ? filterNotStarted(data.events) : NO_EVENTS),
-    [data],
-  );
+  const events = data?.events ?? NO_EVENTS;
   const options = useMemo(() => getCategoryOptions(events), [events]);
   // Normalized once per feed, not on every key typed.
   const searchIndex = useMemo(
-    () => buildSearchIndex(events, typeNames),
+    () => buildSearchIndex(events, typeNamesInEveryLanguage),
     [events],
   );
   // Searched, filtered, then in date order, then a page at a time: the page is the closest.
@@ -111,25 +99,13 @@ export default function EventsScreen() {
   let content;
   if (data === undefined && error) {
     content = (
-      <View style={styles.centered}>
-        <Text style={styles.message}>{t("loadError")}</Text>
-        <Button label={t("retry")} onPress={() => refetch()} />
-      </View>
+      <ScreenMessage
+        message={t("loadError")}
+        action={{ label: t("retry"), onPress: () => refetch() }}
+      />
     );
   } else if (data === undefined) {
-    content = (
-      <ScrollView
-        contentContainerStyle={styles.skeletons}
-        scrollEnabled={false}
-        accessible
-        accessibilityLabel={t("loading")}
-        accessibilityState={{ busy: true }}
-      >
-        {SKELETON_KEYS.map((key) => (
-          <EventCardSkeleton key={key} />
-        ))}
-      </ScrollView>
-    );
+    content = <EventListSkeleton />;
   } else {
     content = (
       <>
@@ -145,12 +121,10 @@ export default function EventsScreen() {
         </View>
         {events.length > 0 && orderedEvents.length === 0 ? (
           // In the middle of the space under the chips, in place of the list.
-          <View style={styles.centered}>
-            <Text style={styles.message}>
-              {search.trim() === "" ? t("noMatch") : t("noSearchMatch")}
-            </Text>
-            <Button label={t("clearFilters")} onPress={clearFilters} />
-          </View>
+          <ScreenMessage
+            message={search.trim() === "" ? t("noMatch") : t("noSearchMatch")}
+            action={{ label: t("clearFilters"), onPress: clearFilters }}
+          />
         ) : (
           <View style={styles.list}>
             <EventList
@@ -161,13 +135,11 @@ export default function EventsScreen() {
               dateFormat={dateFormat}
               refreshing={pulling}
               onRefresh={refresh}
-              onPressEvent={openEvent}
+              onPressEvent={openEventScreen}
+              over={period === "past"}
             />
-            {/* Over the list's top edge: cards fade out as they scroll under the chips. */}
-            <View
-              pointerEvents="none"
-              style={[styles.scrollEdge, gradients.scrollEdge]}
-            />
+            {/* Cards fade out as they scroll under the chips. */}
+            <ScrollEdge />
           </View>
         )}
       </>
@@ -182,23 +154,9 @@ export default function EventsScreen() {
   );
 }
 
-/** A type's names in every language the app speaks, so "diner" finds dinners. */
-function typeNames(type: string): string[] {
-  const category = getEventCategory(type);
-  return category
-    ? LANGUAGES.map((language) => eventFiltersTranslations[language][category])
-    : [];
+function openEventScreen(event: TimeleftEvent) {
+  openEvent(event.id);
 }
-
-/** The event's own screen, to learn more before booking. */
-function openEvent(event: TimeleftEvent) {
-  router.push({ pathname: "/event/[id]", params: { id: event.id } });
-}
-
-const SKELETON_KEYS = Array.from(
-  { length: 10 },
-  (_, index) => `skeleton-${index}`,
-);
 
 const styles = StyleSheet.create({
   screen: {
@@ -211,28 +169,5 @@ const styles = StyleSheet.create({
   },
   list: {
     flex: 1,
-  },
-  scrollEdge: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: spacing.xxl,
-  },
-  skeletons: {
-    gap: layout.cardGap,
-    padding: layout.screenPadding,
-    paddingTop: spacing.xl,
-  },
-  centered: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.lg,
-    padding: layout.screenPadding,
-    backgroundColor: colors.background.app,
-  },
-  message: {
-    textAlign: "center",
   },
 });

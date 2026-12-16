@@ -48,7 +48,7 @@ describe("parseEventsFeed", () => {
 
     expect(events).toEqual([]);
     expect(issues).toEqual([
-      { kind: "not-upcoming", index: 0, id: "evt_1", status: "unknown" },
+      { kind: "not-listed", index: 0, id: "evt_1", status: "unknown" },
     ]);
   });
 
@@ -58,20 +58,26 @@ describe("parseEventsFeed", () => {
     const { events, issues } = parseEventsFeed([withoutStatus]);
 
     expect(events).toEqual([]);
-    expect(issues).toMatchObject([{ kind: "not-upcoming", status: "unknown" }]);
+    expect(issues).toMatchObject([{ kind: "not-listed", status: "unknown" }]);
   });
 
-  it.each([["past"], ["cancelled"]])(
-    "leaves out a %s event: it cannot be booked",
-    (status) => {
-      const { events, issues } = parseEventsFeed([rawEvent({ status })]);
+  it("leaves out a cancelled event: there is nothing to do with it", () => {
+    const { events, issues } = parseEventsFeed([
+      rawEvent({ status: "cancelled" }),
+    ]);
 
-      expect(events).toEqual([]);
-      expect(issues).toEqual([
-        { kind: "not-upcoming", index: 0, id: "evt_1", status },
-      ]);
-    },
-  );
+    expect(events).toEqual([]);
+    expect(issues).toEqual([
+      { kind: "not-listed", index: 0, id: "evt_1", status: "cancelled" },
+    ]);
+  });
+
+  it("keeps a past event, to look back on", () => {
+    const { events, issues } = parseEventsFeed([rawEvent({ status: "past" })]);
+
+    expect(events).toMatchObject([{ status: "past" }]);
+    expect(issues).toEqual([]);
+  });
 
   it("keeps an upcoming event even when its date has passed: the API decides", () => {
     const { events } = parseEventsFeed([

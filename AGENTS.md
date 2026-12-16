@@ -32,7 +32,7 @@ Run lint and typecheck before declaring any task done.
 ## Project structure
 
 Every folder and file name is kebab-case: components, hooks, screens (routes in `src/app/`) and
-modules alike (`use-events-feed`, `parse-events-feed.ts`, `design-system.tsx`). The exported
+modules alike (`use-events-feed`, `parse-events-feed.ts`, `share-event-button`). The exported
 names keep their JavaScript case (`Text`, `useEventsFeed`).
 
 Every component and every hook is a folder with an `index.ts` or `index.tsx`:
@@ -40,6 +40,28 @@ Every component and every hook is a folder with an `index.ts` or `index.tsx`:
 sits beside it as `index.web.tsx`, `index.ios.tsx` or `index.android.tsx`, only when the platform
 needs different code; its test as `index.test.tsx`. Import the folder (`@/hooks/use-events-feed`),
 never the index file, so Metro picks the platform file.
+
+Where code goes:
+
+- **A route only re-exports its screen.** Every file in `src/app/` other than a `_layout.tsx` or
+  `+html.tsx` is one line: `export { default } from "@/screens/event";`. The screen lives in
+  `src/screens/<name>/index.tsx`.
+- **A screen only renders the screen.** Its `index.tsx` reads the route, the data and its state,
+  derives what to show, and lays out components. It declares no other component: each one gets
+  its own folder.
+- **A component one screen alone uses** goes in that screen's `components/` folder, named for
+  what it is there: `src/screens/event/components/details/index.tsx`,
+  `src/screens/events/components/header/index.tsx`. It imports a sibling as `../location-title`.
+- **A component that is or can be reused** goes in `src/components/`: building blocks (`button`,
+  `icon-button`, `top-bar`, `screen-message`) and event pieces other screens will show
+  (`event-card`, `share-event-button`, `back-button`). Never copy one into a second screen: move
+  it to `src/components/`.
+- **Strings live with the component that shows them**, in its own `i18n.ts`, never in the
+  screen's for a child to receive. A string used in several places has one owner: event type
+  names are `useEventTypeName` (`src/hooks/use-event-type-name`).
+- **Logic with no UI** goes in `src/utils/` (`utils/events/*` for the feed, `utils/navigation.ts`
+  for going back and opening an event), tested beside it.
+- Each new component, hook and util ships with its test.
 
 ## Building with EAS
 

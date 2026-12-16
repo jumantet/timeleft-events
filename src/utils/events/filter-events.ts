@@ -46,11 +46,19 @@ export function toggle<T>(values: readonly T[], value: T): T[] {
     : [...values, value];
 }
 
-/** A date chip: the rest of the day, the week, or the month the user is in. */
-export type DatePeriod = "today" | "week" | "month";
+/**
+ * A date chip: the rest of the day, the week or the month the user is in, or the events that
+ * are over.
+ */
+export type DatePeriod = "today" | "week" | "month" | "past";
 
 /** The date chips, in the order they show. */
-export const PERIODS: readonly DatePeriod[] = ["today", "week", "month"];
+export const PERIODS: readonly DatePeriod[] = [
+  "today",
+  "week",
+  "month",
+  "past",
+];
 
 export type PeriodOptions = {
   now?: number;
@@ -59,11 +67,11 @@ export type PeriodOptions = {
 };
 
 /**
- * Where `period` starts and ends, in the device's time zone: midnight to midnight, this week
+ * Where a range starts and ends, in the device's time zone: midnight to midnight, this week
  * from its first day, the month from its 1st. The end is excluded.
  */
 export function periodRange(
-  period: DatePeriod,
+  period: Exclude<DatePeriod, "past">,
   { now = Date.now(), firstWeekday = 2 }: PeriodOptions = {},
 ): { start: number; end: number } {
   const start = new Date(now);
@@ -83,26 +91,27 @@ export function periodRange(
   return { start: start.getTime(), end: end.getTime() };
 }
 
-/** The events within `period`; every event with no period picked. Never changes `events`. */
+/**
+ * The events the date chips show. With "past", the events whose time has passed. Otherwise
+ * only what the user can still join: events the API calls upcoming that haven't started (the
+ * feed can still call an event upcoming after its time), within the range when one is picked.
+ * Never changes `events`.
+ */
 export function filterByPeriod(
   events: readonly TimeleftEvent[],
   period: DatePeriod | null,
-  options?: PeriodOptions,
+  options: PeriodOptions = {},
 ): readonly TimeleftEvent[] {
-  if (period === null) return events;
-  const { start, end } = periodRange(period, options);
-  return events.filter(
+  const now = options.now ?? Date.now();
+  if (period === "past") {
+    return events.filter((event) => event.timestamp < now);
+  }
+  const upcoming = events.filter(
+    (event) => event.status === "upcoming" && event.timestamp >= now,
+  );
+  if (period === null) return upcoming;
+  const { start, end } = periodRange(period, { ...options, now });
+  return upcoming.filter(
     (event) => event.timestamp >= start && event.timestamp < end,
   );
-}
-
-/**
- * The events that haven't started yet. The feed can mark an event "upcoming" after its time has
- * passed; the list only offers what the user can still join. Never changes `events`.
- */
-export function filterNotStarted(
-  events: readonly TimeleftEvent[],
-  now = Date.now(),
-): readonly TimeleftEvent[] {
-  return events.filter((event) => event.timestamp >= now);
 }

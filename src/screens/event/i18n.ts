@@ -2,25 +2,6 @@ import { defineTranslations } from "@/lib/i18n";
 
 export const eventScreenTranslations = defineTranslations({
   en: {
-    back: "Back",
-    dinner: "Dinner",
-    drinks: "Drinks",
-    run: "Run",
-    coffee: "Coffee",
-    spots: "Spots",
-    spotsLeft: { one: "%{count} spot left", other: "%{count} spots left" },
-    full: "Full",
-    booked: "%{booked} of %{capacity} booked",
-    details: "Details",
-    when: "When",
-    dateAtTime: "%{date} at %{time}",
-    where: "Where",
-    group: "Group",
-    groupSize: { one: "%{count} person", other: "Up to %{count} people" },
-    book: "Book",
-    fullButton: "Full",
-    bookingSoon: "Booking opens soon",
-    bookingSoonMessage: "You'll be able to book this event from the app.",
     loading: "Loading the event",
     loadError:
       "We couldn't load this event. Check your connection and try again.",
@@ -29,32 +10,6 @@ export const eventScreenTranslations = defineTranslations({
     backToEvents: "See the events",
   },
   fr: {
-    back: "Retour",
-    dinner: "Dîner",
-    drinks: "Apéro",
-    run: "Course",
-    coffee: "Café",
-    spots: "Places",
-    spotsLeft: {
-      one: "%{count} place restante",
-      other: "%{count} places restantes",
-    },
-    full: "Complet",
-    booked: "%{booked} sur %{capacity} réservées",
-    details: "Détails",
-    when: "Quand",
-    dateAtTime: "%{date} à %{time}",
-    where: "Où",
-    group: "Groupe",
-    groupSize: {
-      one: "%{count} personne",
-      other: "Jusqu’à %{count} personnes",
-    },
-    book: "Réserver",
-    fullButton: "Complet",
-    bookingSoon: "Réservation bientôt disponible",
-    bookingSoonMessage:
-      "Vous pourrez réserver cet événement depuis l’application.",
     loading: "Chargement de l’événement",
     loadError:
       "Impossible de charger cet événement. Vérifiez votre connexion et réessayez.",

@@ -10,12 +10,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LocationTitle } from "@/components/location-title";
 import { SearchField } from "@/components/search-field";
 import { useCurrentCity } from "@/hooks/use-current-city";
 import { useTranslate } from "@/lib/i18n";
 import { layout, sizes, spacing } from "@/theme";
 
+import { LocationTitle } from "../location-title";
 import { eventsHeaderTranslations } from "./i18n";
 
 export type EventsHeaderProps = {

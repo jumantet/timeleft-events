@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen, userEvent } from "@testing-library/react-native";
 
-import { setDeviceLanguage } from "../../../test/localization";
+import { setDeviceLanguage } from "../../../../../test/localization";
 import type { EventCategory } from "@/theme";
 import type { DatePeriod } from "@/utils/events/filter-events";
 
@@ -76,7 +76,7 @@ describe("EventFilters", () => {
 
     expect(
       screen.getAllByRole("radio").map((chip) => chip.props.accessibilityLabel),
-    ).toEqual(["Today", "This week", "This month"]);
+    ).toEqual(["Today", "This week", "This month", "Past"]);
     expect(screen.getByRole("radio", { name: "This week" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Today" })).not.toBeChecked();
   });

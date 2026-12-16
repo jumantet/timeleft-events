@@ -8,7 +8,7 @@ import {
 export type FeedIssue =
   | { kind: "invalid"; index: number; id: string | null; fields: string[] }
   | { kind: "duplicate"; index: number; id: string }
-  | { kind: "not-upcoming"; index: number; id: string; status: EventStatus };
+  | { kind: "not-listed"; index: number; id: string; status: EventStatus };
 
 export type EventsFeed = {
   events: TimeleftEvent[];
@@ -20,9 +20,9 @@ export type EventsFeed = {
  * is left out and reported in `issues`. Ids identify an event in shared links, so only the first
  * event with a given id is kept.
  *
- * Only events the API says are upcoming are kept: past, cancelled and unknown statuses are left
- * out (reported as `not-upcoming`), since none can be booked. The API's status decides, not the
- * device clock: an event the API still calls upcoming stays, even if its date has passed.
+ * Upcoming events are kept to book, past ones to look back on (the Past chip). Cancelled and
+ * unknown statuses are left out (reported as `not-listed`): there is nothing to do with them.
+ * The API's status decides here, not the device clock; the screen sorts by the clock.
  */
 export function parseEventsFeed(items: readonly unknown[]): EventsFeed {
   const events: TimeleftEvent[] = [];
@@ -49,9 +49,9 @@ export function parseEventsFeed(items: readonly unknown[]): EventsFeed {
       return;
     }
     seenIds.add(event.id);
-    if (event.status !== "upcoming") {
+    if (event.status !== "upcoming" && event.status !== "past") {
       issues.push({
-        kind: "not-upcoming",
+        kind: "not-listed",
         index,
         id: event.id,
         status: event.status,
