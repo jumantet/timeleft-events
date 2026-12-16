@@ -13,6 +13,11 @@ import { router } from "expo-router";
 
 import EventsScreen from ".";
 
+// The whole screen renders real cards: the pagination tests render up to 120 of them, about
+// 3 s alone and over 8 s with the full suite running in parallel. Jest's 5 s default fails them
+// on a busy machine.
+jest.setTimeout(20_000);
+
 jest.mock("@/hooks/use-events-feed");
 // No location in tests: the header shows the logo.
 jest.mock("@/hooks/use-current-city", () => ({ useCurrentCity: () => null }));
@@ -186,6 +191,10 @@ describe("EventsScreen", () => {
 
   describe("pagination", () => {
     /** 120 upcoming dinners, an hour apart, from January 1, 2027. */
+    // These render 100 real cards: a few seconds on a laptop, past Jest's 5 s default on a
+    // slower machine or a CI runner. The page logic itself is tested fast in `usePagination`.
+    const HEAVY_RENDER_TIMEOUT = 20_000;
+
     const many = Array.from({ length: 120 }, (_, index) =>
       event({
         id: `dinner-${index}`,
@@ -193,34 +202,42 @@ describe("EventsScreen", () => {
       }),
     );
 
-    it("shows the 50 closest events, then 50 more at the end of the list", async () => {
-      feed({ data: { events: many } });
-      await render(<EventsScreen />);
+    it(
+      "shows the 50 closest events, then 50 more at the end of the list",
+      async () => {
+        feed({ data: { events: many } });
+        await render(<EventsScreen />);
 
-      expect(cards()).toHaveLength(50);
+        expect(cards()).toHaveLength(50);
 
-      await fireEvent(screen.getByTestId("event-list"), "endReached");
-      expect(cards()).toHaveLength(100);
+        await fireEvent(screen.getByTestId("event-list"), "endReached");
+        expect(cards()).toHaveLength(100);
 
-      await fireEvent(screen.getByTestId("event-list"), "endReached");
-      expect(cards()).toHaveLength(120);
-      expect(screen.queryByLabelText("Loading more events")).toBeNull();
-    });
+        await fireEvent(screen.getByTestId("event-list"), "endReached");
+        expect(cards()).toHaveLength(120);
+        expect(screen.queryByLabelText("Loading more events")).toBeNull();
+      },
+      HEAVY_RENDER_TIMEOUT,
+    );
 
-    it("starts over at 50 when a chip changes the events", async () => {
-      feed({
-        data: { events: [...many, event({ id: "run", type: "run" })] },
-      });
-      await render(<EventsScreen />);
-      await fireEvent(screen.getByTestId("event-list"), "endReached");
-      expect(cards()).toHaveLength(100);
+    it(
+      "starts over at 50 when a chip changes the events",
+      async () => {
+        feed({
+          data: { events: [...many, event({ id: "run", type: "run" })] },
+        });
+        await render(<EventsScreen />);
+        await fireEvent(screen.getByTestId("event-list"), "endReached");
+        expect(cards()).toHaveLength(100);
 
-      await userEvent
-        .setup()
-        .press(screen.getByRole("checkbox", { name: "Dinner" }));
+        await userEvent
+          .setup()
+          .press(screen.getByRole("checkbox", { name: "Dinner" }));
 
-      expect(cards()).toHaveLength(50);
-    });
+        expect(cards()).toHaveLength(50);
+      },
+      HEAVY_RENDER_TIMEOUT,
+    );
 
     it("keeps the chips out of the scrolling list, always in view", async () => {
       feed({ data: { events: many } });
