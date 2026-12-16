@@ -29,6 +29,18 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Project structure
+
+Every folder and file name is kebab-case: components, hooks, screens (routes in `src/app/`) and
+modules alike (`use-events-feed`, `parse-events-feed.ts`, `design-system.tsx`). The exported
+names keep their JavaScript case (`Text`, `useEventsFeed`).
+
+Every component and every hook is a folder with an `index.ts` or `index.tsx`:
+`src/components/text/index.tsx`, `src/hooks/use-events-feed/index.ts`. A platform-specific version
+sits beside it as `index.web.tsx`, `index.ios.tsx` or `index.android.tsx`, only when the platform
+needs different code; its test as `index.test.tsx`. Import the folder (`@/hooks/use-events-feed`),
+never the index file, so Metro picks the platform file.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.

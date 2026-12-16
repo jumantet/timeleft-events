@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
-import { Text } from "@/components/Text";
-import { useEventsFeed } from "@/features/events/useEventsFeed";
+import { Text } from "@/components/text";
+import { useEventsFeed } from "@/hooks/use-events-feed";
 import { colors, layout, spacing } from "@/theme";
 
 /** Placeholder until the Home screen is built: shows that the feed loads. */

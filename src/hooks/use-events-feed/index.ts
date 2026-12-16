@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { fetchEventsFeed } from './api';
-import { parseEventsFeed } from './parseEventsFeed';
+import { fetchEventsFeed } from '@/utils/events/api';
+import { parseEventsFeed } from '@/utils/events/parse-events-feed';
 
 export const eventsQueryKey = ['events'] as const;
 

@@ -1,7 +1,7 @@
 import { Link, Stack } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
-import { Text } from "@/components/Text";
+import { Text } from "@/components/text";
 import { colors, layout, spacing } from "@/theme";
 
 export default function NotFoundScreen() {

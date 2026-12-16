@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 
-import { useClientOnlyValue } from "@/components/useClientOnlyValue";
+import { useClientOnlyValue } from "@/hooks/use-client-only-value";
 import { typography } from "@/theme";
 
 /**

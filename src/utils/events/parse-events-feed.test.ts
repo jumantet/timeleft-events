@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { rawEvent } from '../../../test/fixtures/events';
-import { parseEventsFeed } from './parseEventsFeed';
+import { parseEventsFeed } from './parse-events-feed';
 
 describe('parseEventsFeed', () => {
   it('keeps a valid event and adds its timestamp', () => {
@@ -38,6 +38,7 @@ describe('parseEventsFeed', () => {
     ['missing', undefined],
     ['null', null],
     ['undocumented', 'postponed'],
+    ['non-text', 42],
   ])('marks a %s status as unknown and keeps the event', (_label, status) => {
     const { events, issues } = parseEventsFeed([rawEvent({ status })]);
 
