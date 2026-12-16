@@ -1,19 +1,30 @@
-import { Link } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/Text";
+import { useEventsFeed } from "@/features/events/useEventsFeed";
 import { colors, layout, spacing } from "@/theme";
 
-/** Placeholder until the Home screen is built. */
+/** Placeholder until the Home screen is built: shows that the feed loads. */
 export default function HomeScreen() {
+  const { data, error, isFetching, refetch } = useEventsFeed();
+
   return (
     <View style={styles.container}>
       <Text variant="displayM">Timeleft Events</Text>
-      <Link href="/design-system">
-        <Text variant="bodyStrong" color={colors.text.link}>
-          See the design tokens
+      {data !== undefined ? (
+        <Text variant="bodyStrong">
+          {data.events.length} events, {data.issues.length} left out
         </Text>
-      </Link>
+      ) : error ? (
+        <Pressable accessibilityRole="button" onPress={() => refetch()}>
+          <Text color={colors.text.link}>
+            Couldn&apos;t load the events: {error.message}. Tap to retry.
+          </Text>
+        </Pressable>
+      ) : (
+        <ActivityIndicator accessibilityLabel="Loading events" />
+      )}
+      {isFetching && data !== undefined ? <Text>Refreshing…</Text> : null}
     </View>
   );
 }
