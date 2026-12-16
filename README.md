@@ -122,7 +122,7 @@ was the only option with this data (see Questions).
 ### Location
 
 The header shows the user's city, but I **don't** filter the list by it. A reviewer outside the
-feed's cities would otherwise see an empty app. The code comments say where that filter would go.
+feed's cities would otherwise see an empty app. The code comments say where that filter would go. But the ideas should be to show user events which are near them
 
 ### UI
 
@@ -169,8 +169,9 @@ With more time I'd add:
 - A **performance check** with a 10,000-event fixture (render time, scroll, typing in search).
 - A **contract test** against the live feed, to know when its shape changes.
 - Visual regression on the cards.
-- Faster screen tests. The list's tests render real cards (up to 120 for pagination), which
-  takes several seconds, so that file runs with a 20 s timeout instead of Jest's 5 s.
+
+> Known issue: two pagination tests in `src/screens/events/index.test.tsx` render 100+ cards and
+> can go over Jest's default 5 s timeout on a busy machine. They pass when given more time.
 
 ---
 
@@ -187,6 +188,7 @@ With more time I'd add:
 7. **Monitoring**: send the parser's `issues` and fetch errors to Sentry, to catch feed problems
    before users do.
 8. Maestro E2E tests in CI, and EAS builds/updates per PR.
+9. Add some way to add an event to a calendar, allow users to see the events they booked for, some other features to figure out with product team.
 
 ---
 
@@ -202,8 +204,6 @@ With more time I'd add:
   I didn't want to guess at a control nobody needs.
 - **Cities**: should users browse every city at once, or their own city with a way to switch? The
   data (most events in Paris, some cities with a handful) suggests a city picker.
-- **Time zones**: should an event's time show in the event's city (needs a time zone in the API)
-  or where the user is?
 - **Status vs. date**: when the API says `upcoming` but the date has passed, which wins? I used
   the clock.
 - **Cancelled events**: should someone who booked still see them? I hid them.
