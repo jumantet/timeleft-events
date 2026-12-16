@@ -35,9 +35,25 @@ export function startOfWeek(timestamp: number, firstWeekday = 2): number {
 }
 
 /**
- * Flattens events into one list for a virtualized list, a title row per week, from the closest
- * event to the farthest: upcoming events first, earliest first, by week; then past events, most
- * recent first, by week. This week can have both: what is left of it, and what is over.
+ * The events from the closest to the farthest: upcoming ones from the soonest, then past ones
+ * from the most recent. Never changes `events`.
+ */
+export function orderByDate(
+  events: readonly TimeleftEvent[],
+  now = Date.now(),
+): TimeleftEvent[] {
+  const upcoming = events
+    .filter((event) => event.timestamp >= now)
+    .sort((a, b) => a.timestamp - b.timestamp);
+  const past = events
+    .filter((event) => event.timestamp < now)
+    .sort((a, b) => b.timestamp - a.timestamp);
+  return [...upcoming, ...past];
+}
+
+/**
+ * Flattens events into one list for a virtualized list, in `orderByDate`'s order, with a title
+ * row per week. This week can have two sections: what is left of it, and what is over.
  * Never changes `events`.
  */
 export function groupEventsByWeek(
@@ -45,34 +61,23 @@ export function groupEventsByWeek(
   { now = Date.now(), firstWeekday = 2 }: WeekOptions = {},
 ): EventListItem[] {
   const thisWeek = startOfWeek(now, firstWeekday);
-  const upcoming = events
-    .filter((event) => event.timestamp >= now)
-    .sort((a, b) => a.timestamp - b.timestamp);
-  const past = events
-    .filter((event) => event.timestamp < now)
-    .sort((a, b) => b.timestamp - a.timestamp);
-
   const items: EventListItem[] = [];
-  for (const [isPast, sorted] of [
-    [false, upcoming],
-    [true, past],
-  ] as const) {
-    let section = null as WeekSection | null;
-    for (const event of sorted) {
-      const week = startOfWeek(event.timestamp, firstWeekday);
-      if (section?.start !== week) {
-        section = {
-          kind: "week",
-          key: `${isPast ? "past" : "week"}-${week}`,
-          start: week,
-          // Rounded: a week across a daylight saving change is an hour shorter or longer.
-          offset: Math.round((week - thisWeek) / (7 * DAY)),
-          isPast,
-        };
-        items.push(section);
-      }
-      items.push({ kind: "event", key: event.id, event });
+  let section = null as WeekSection | null;
+  for (const event of orderByDate(events, now)) {
+    const isPast = event.timestamp < now;
+    const week = startOfWeek(event.timestamp, firstWeekday);
+    if (section?.start !== week || section.isPast !== isPast) {
+      section = {
+        kind: "week",
+        key: `${isPast ? "past" : "week"}-${week}`,
+        start: week,
+        // Rounded: a week across a daylight saving change is an hour shorter or longer.
+        offset: Math.round((week - thisWeek) / (7 * DAY)),
+        isPast,
+      };
+      items.push(section);
     }
+    items.push({ kind: "event", key: event.id, event });
   }
   return items;
 }

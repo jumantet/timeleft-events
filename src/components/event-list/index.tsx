@@ -1,6 +1,33 @@
-import { FlashList, type ListRenderItem } from "@shopify/flash-list";
-import { useCallback, useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from "@shopify/flash-list";
+import * as Haptics from "expo-haptics";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  ActivityIndicator,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
 
 import { EventCard } from "@/components/event-card";
 import { Text } from "@/components/text";
@@ -17,65 +44,163 @@ import {
 import { eventListTranslations } from "./i18n";
 
 export type EventListProps = {
+  /** Already in date order (`orderByDate`), as a page of it may be. */
   events: readonly TimeleftEvent[];
+  /**
+   * Changes when the list shows other events (first load, another filter, new data), not more
+   * of the same: the rows on screen then fade in again. The next page doesn't replay it.
+   */
+  contentKey?: unknown;
   /** The user's date settings, from `useDateFormat`: dates, and the first day of the week. */
   dateFormat?: DateFormat;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** More events follow `events`: a spinner ends the list, and nearing it calls `onEndReached`. */
+  hasMore?: boolean;
+  onEndReached?: () => void;
   onPressEvent?: (event: TimeleftEvent) => void;
+  /** Shown instead of the default "No events for now" when `events` is empty. */
+  empty?: ReactElement;
 };
 
+/** Strong ease-out: entering content starts fast and settles. */
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+const REVEAL_DURATION = 280;
+/** How far rows rise as they fade in. */
+const REVEAL_OFFSET = 12;
+
 /**
- * Events from the closest to the farthest, grouped by week under a title row: upcoming weeks
- * first, then past ones. Virtualized with FlashList: a feed can have over a thousand events,
- * and only the visible cards are rendered.
+ * Events grouped by week under a title row. Virtualized with FlashList: a feed can have over a
+ * thousand events, and only the visible cards are rendered.
+ *
+ * Motion: when the content changes, the rows on screen fade in and rise together, driven by one
+ * shared value on the UI thread. Rows don't get their own `entering` animation, which recycling
+ * would replay while scrolling; a row scrolled into view later is simply there. Reduce Motion
+ * keeps the fade and drops the rise.
  */
 export function EventList({
   events,
+  contentKey = events,
   dateFormat,
   refreshing = false,
   onRefresh,
+  hasMore = false,
+  onEndReached,
   onPressEvent,
+  empty,
 }: EventListProps) {
   const t = useTranslate(eventListTranslations);
+  const reduceMotion = useReducedMotion();
   const firstWeekday = dateFormat?.firstWeekday;
   const items = useMemo(
     () => groupEventsByWeek(events, { firstWeekday }),
     [events, firstWeekday],
   );
 
-  const renderItem: ListRenderItem<EventListItem> = useCallback(
-    ({ item }) =>
-      item.kind === "week" ? (
-        <WeekHeader title={formatWeekTitle(t, item, dateFormat)} />
-      ) : (
-        <View style={styles.row}>
-          <EventCard
-            event={item.event}
-            dateFormat={dateFormat}
-            onPress={onPressEvent}
-          />
-        </View>
+  const list = useRef<FlashListRef<EventListItem>>(null);
+  const reveal = useSharedValue(0);
+  useEffect(() => {
+    // Other events start from the top, where the first of them is.
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    reveal.set(
+      withSequence(
+        withTiming(0, { duration: 0 }),
+        withTiming(1, { duration: REVEAL_DURATION, easing: EASE_OUT }),
       ),
-    [t, dateFormat, onPressEvent],
+    );
+  }, [contentKey, reveal]);
+
+  const refresh = useCallback(() => {
+    // One light tap as the pull commits, with the spinner: the moment the refresh starts.
+    if (Platform.OS !== "web") {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onRefresh?.();
+  }, [onRefresh]);
+
+  const renderItem: ListRenderItem<EventListItem> = useCallback(
+    ({ item }) => (
+      <Reveal progress={reveal} reduceMotion={reduceMotion}>
+        {item.kind === "week" ? (
+          <WeekHeader title={formatWeekTitle(t, item, dateFormat)} />
+        ) : (
+          <View style={styles.row}>
+            <EventCard
+              event={item.event}
+              dateFormat={dateFormat}
+              onPress={onPressEvent}
+            />
+          </View>
+        )}
+      </Reveal>
+    ),
+    [reveal, reduceMotion, t, dateFormat, onPressEvent],
   );
 
   return (
     <FlashList
+      ref={list}
+      testID="event-list"
       data={items}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       getItemType={getItemType}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.icon.secondary}
+            colors={[colors.action.primary]}
+          />
+        ) : undefined
+      }
+      onEndReached={hasMore ? onEndReached : undefined}
+      onEndReachedThreshold={0.5}
       contentContainerStyle={styles.content}
+      // Kept off: when the events change, the list starts at the top rather than scrolling to
+      // keep the previous first card in view.
+      maintainVisibleContentPosition={NO_ANCHOR}
+      ListFooterComponent={
+        hasMore ? (
+          <ActivityIndicator
+            accessibilityLabel={t("loadingMore")}
+            color={colors.icon.secondary}
+            style={styles.footer}
+          />
+        ) : null
+      }
       ListEmptyComponent={
-        <Text color={colors.text.secondary} style={styles.empty}>
-          {t("empty")}
-        </Text>
+        empty ?? (
+          <Text color={colors.text.secondary} style={styles.empty}>
+            {t("empty")}
+          </Text>
+        )
       }
     />
   );
+}
+
+/** A row that follows the list's reveal: transparent and lower at 0, in place at 1. */
+function Reveal({
+  progress,
+  reduceMotion,
+  children,
+}: {
+  progress: SharedValue<number>;
+  reduceMotion: boolean;
+  children: ReactNode;
+}) {
+  const style = useAnimatedStyle(() => {
+    const value = progress.get();
+    return {
+      opacity: value,
+      transform: [
+        { translateY: reduceMotion ? 0 : (1 - value) * REVEAL_OFFSET },
+      ],
+    };
+  });
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 type Messages = (typeof eventListTranslations)["en"];
@@ -95,11 +220,18 @@ function formatWeekTitle(
 
 function WeekHeader({ title }: { title: string }) {
   return (
-    <Text variant="titleS" accessibilityRole="header" style={styles.header}>
+    <Text
+      variant="body"
+      color={colors.text.secondary}
+      accessibilityRole="header"
+      style={styles.header}
+    >
       {title}
     </Text>
   );
 }
+
+const NO_ANCHOR = { disabled: true };
 
 const keyExtractor = (item: EventListItem) => item.key;
 const getItemType = (item: EventListItem) => item.kind;
@@ -115,6 +247,9 @@ const styles = StyleSheet.create({
   },
   row: {
     paddingBottom: layout.cardGap,
+  },
+  footer: {
+    paddingVertical: spacing.xl,
   },
   empty: {
     paddingTop: spacing["3xl"],

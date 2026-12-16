@@ -1,37 +1,79 @@
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
+import { Button } from "@/components/button";
 import { EventCardSkeleton } from "@/components/event-card-skeleton";
+import { EventFilters } from "@/components/event-filters";
 import { EventList } from "@/components/event-list";
 import { Text } from "@/components/text";
 import { useDateFormat } from "@/hooks/use-date-format";
 import { useEventsFeed } from "@/hooks/use-events-feed";
+import { usePagination } from "@/hooks/use-pagination";
 import { useTranslate } from "@/lib/i18n";
-import { colors, layout, radius, sizes, spacing } from "@/theme";
+import { colors, layout, spacing, type EventCategory } from "@/theme";
+import type { TimeleftEvent } from "@/types/event";
+import {
+  filterByCategory,
+  filterNotStarted,
+  filterByPeriod,
+  getCategoryOptions,
+  type DatePeriod,
+} from "@/utils/events/filter-events";
+import { orderByDate } from "@/utils/events/group-by-week";
 
 import { eventsScreenTranslations } from "./i18n";
 
+const NO_EVENTS: readonly TimeleftEvent[] = [];
+
+/** Events rendered at first, and added each time the list nears its end. */
+const PAGE_SIZE = 50;
+
 /**
- * Browse events, the closest first, by week. While the first load runs, ten card skeletons stand
- * in for the list; a failed first load offers to retry; a refresh keeps the list.
+ * Browse upcoming events by week, closest first, narrowed by a date chip (today, this week,
+ * this month) and the category chips the user picks,
+ * 50 at a time: 50 more render as the list nears its end, and a new filter starts over at 50.
+ * The visible list is derived from the feed, the chips and the page count: nothing else is
+ * stored. While
+ * the first load runs, ten card skeletons stand in for the list; a failed first load offers to
+ * retry; a refresh keeps the list and the chips.
  */
 export default function EventsScreen() {
   const t = useTranslate(eventsScreenTranslations);
   const { data, error, refetch, isRefetching } = useEventsFeed();
   const dateFormat = useDateFormat();
+  const [period, setPeriod] = useState<DatePeriod | null>(null);
+  const [categories, setCategories] = useState<EventCategory[]>([]);
+
+  // Events whose time has passed are left out: checked again whenever the feed loads.
+  const events = useMemo(
+    () => (data ? filterNotStarted(data.events) : NO_EVENTS),
+    [data],
+  );
+  const options = useMemo(() => getCategoryOptions(events), [events]);
+  // Filtered, then in date order, then a page at a time: the page is the closest events.
+  const firstWeekday = dateFormat.firstWeekday;
+  const orderedEvents = useMemo(
+    () =>
+      orderByDate(
+        filterByCategory(
+          filterByPeriod(events, period, { firstWeekday }),
+          categories,
+        ),
+      ),
+    [events, period, firstWeekday, categories],
+  );
+  const page = usePagination(orderedEvents, PAGE_SIZE);
+
+  const clearFilters = () => {
+    setPeriod(null);
+    setCategories([]);
+  };
 
   if (data === undefined && error) {
     return (
       <View style={styles.centered}>
         <Text style={styles.message}>{t("loadError")}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => refetch()}
-          style={styles.retry}
-        >
-          <Text variant="bodyStrong" color={colors.text.inverse}>
-            {t("retry")}
-          </Text>
-        </Pressable>
+        <Button label={t("retry")} onPress={() => refetch()} />
       </View>
     );
   }
@@ -60,12 +102,33 @@ export default function EventsScreen() {
   // list and could not browse anything.
   return (
     <View style={styles.screen}>
-      <EventList
-        events={data.events}
-        dateFormat={dateFormat}
-        refreshing={isRefetching}
-        onRefresh={refetch}
-      />
+      {/* Outside the list, so the chips stay under the header while the events scroll. */}
+      <View style={styles.filters}>
+        <EventFilters
+          period={period}
+          onPeriodChange={setPeriod}
+          categories={options}
+          selected={categories}
+          onChange={setCategories}
+        />
+      </View>
+      {events.length > 0 && orderedEvents.length === 0 ? (
+        // In the middle of the space under the chips, in place of the list.
+        <View style={styles.centered}>
+          <Text style={styles.message}>{t("noMatch")}</Text>
+          <Button label={t("clearFilters")} onPress={clearFilters} />
+        </View>
+      ) : (
+        <EventList
+          events={page.visible}
+          contentKey={orderedEvents}
+          hasMore={page.hasMore}
+          onEndReached={page.loadMore}
+          dateFormat={dateFormat}
+          refreshing={isRefetching}
+          onRefresh={refetch}
+        />
+      )}
     </View>
   );
 }
@@ -79,6 +142,9 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background.app,
+  },
+  filters: {
+    paddingHorizontal: layout.screenPadding,
   },
   skeletons: {
     gap: layout.cardGap,
@@ -95,12 +161,5 @@ const styles = StyleSheet.create({
   },
   message: {
     textAlign: "center",
-  },
-  retry: {
-    height: sizes.button,
-    paddingHorizontal: spacing["3xl"],
-    borderRadius: radius.full,
-    backgroundColor: colors.action.primary,
-    justifyContent: "center",
   },
 });

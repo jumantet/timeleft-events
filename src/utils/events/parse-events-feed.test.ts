@@ -43,19 +43,42 @@ describe("parseEventsFeed", () => {
     ["null", null],
     ["undocumented", "postponed"],
     ["non-text", 42],
-  ])("marks a %s status as unknown and keeps the event", (_label, status) => {
+  ])("leaves out an event with a %s status, as unknown", (_label, status) => {
     const { events, issues } = parseEventsFeed([rawEvent({ status })]);
 
-    expect(issues).toEqual([]);
-    expect(events[0]?.status).toBe("unknown");
+    expect(events).toEqual([]);
+    expect(issues).toEqual([
+      { kind: "not-upcoming", index: 0, id: "evt_1", status: "unknown" },
+    ]);
   });
 
-  it("keeps an event whose status key is absent", () => {
+  it("leaves out an event whose status key is absent", () => {
     const { status: _status, ...withoutStatus } = rawEvent();
 
-    const { events } = parseEventsFeed([withoutStatus]);
+    const { events, issues } = parseEventsFeed([withoutStatus]);
 
-    expect(events[0]?.status).toBe("unknown");
+    expect(events).toEqual([]);
+    expect(issues).toMatchObject([{ kind: "not-upcoming", status: "unknown" }]);
+  });
+
+  it.each([["past"], ["cancelled"]])(
+    "leaves out a %s event: it cannot be booked",
+    (status) => {
+      const { events, issues } = parseEventsFeed([rawEvent({ status })]);
+
+      expect(events).toEqual([]);
+      expect(issues).toEqual([
+        { kind: "not-upcoming", index: 0, id: "evt_1", status },
+      ]);
+    },
+  );
+
+  it("keeps an upcoming event even when its date has passed: the API decides", () => {
+    const { events } = parseEventsFeed([
+      rawEvent({ status: "upcoming", date: "2020-01-01T19:00:00Z" }),
+    ]);
+
+    expect(events).toHaveLength(1);
   });
 
   it("keeps an event whose zone has no name, without a zone label", () => {

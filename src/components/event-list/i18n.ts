@@ -8,6 +8,7 @@ export const eventListTranslations = defineTranslations({
     lastWeek: "Last week",
     weekOf: "Week of %{date}",
     empty: "No events for now. Pull down to refresh.",
+    loadingMore: "Loading more events",
   },
   fr: {
     thisWeek: "Cette semaine",
@@ -16,5 +17,6 @@ export const eventListTranslations = defineTranslations({
     lastWeek: "La semaine dernière",
     weekOf: "Semaine du %{date}",
     empty: "Aucun événement pour le moment. Tirez vers le bas pour actualiser.",
+    loadingMore: "Chargement d’autres événements",
   },
 });

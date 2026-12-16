@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 
 import { event } from "../../../test/fixtures/events";
-import { groupEventsByWeek, startOfWeek } from "./group-by-week";
+import { groupEventsByWeek, orderByDate, startOfWeek } from "./group-by-week";
 
 // Wednesday, December 16, 2026, noon (tests run in UTC).
 const now = Date.UTC(2026, 11, 16, 12);
@@ -85,5 +85,31 @@ describe("groupEventsByWeek", () => {
 
   it("is empty without events", () => {
     expect(groupEventsByWeek([], { now })).toEqual([]);
+  });
+});
+
+describe("orderByDate", () => {
+  const soon = at("soon", "2026-12-17T19:00:00Z");
+  const later = at("later", "2027-01-08T19:00:00Z");
+  const yesterday = at("yesterday", "2026-12-15T19:00:00Z");
+  const lastMonth = at("last-month", "2026-11-20T19:00:00Z");
+
+  it("puts upcoming events from the soonest, then past ones from the most recent", () => {
+    const ordered = orderByDate([lastMonth, later, yesterday, soon], now);
+
+    expect(ordered.map((item) => item.id)).toEqual([
+      "soon",
+      "later",
+      "yesterday",
+      "last-month",
+    ]);
+  });
+
+  it("does not change the events it was given", () => {
+    const given = [later, soon];
+
+    orderByDate(given, now);
+
+    expect(given.map((item) => item.id)).toEqual(["later", "soon"]);
   });
 });

@@ -7,6 +7,8 @@ export const eventsScreenTranslations = defineTranslations({
     loadError:
       "We couldn't load the events. Check your connection and try again.",
     retry: "Try again",
+    noMatch: "No events match these filters.",
+    clearFilters: "Clear the filters",
   },
   fr: {
     title: "Événements",
@@ -14,5 +16,7 @@ export const eventsScreenTranslations = defineTranslations({
     loadError:
       "Impossible de charger les événements. Vérifiez votre connexion et réessayez.",
     retry: "Réessayer",
+    noMatch: "Aucun événement ne correspond à ces filtres.",
+    clearFilters: "Effacer les filtres",
   },
 });

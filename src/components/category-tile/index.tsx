@@ -17,7 +17,8 @@ import {
   type EventCategory,
 } from "@/theme";
 
-const CATEGORY_ICONS: Record<EventCategory, LucideIcon> = {
+/** Each category's icon, shared by the tile and the filter chip. */
+export const CATEGORY_ICONS: Record<EventCategory, LucideIcon> = {
   dinner: Utensils,
   drinks: Wine,
   run: Footprints,

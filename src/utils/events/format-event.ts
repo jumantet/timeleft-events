@@ -70,7 +70,10 @@ export function formatShortDate(
   );
 }
 
-/** "7:00 PM GMT+1" or "19:00 UTC+1": the zone is always written, since it is the device's. */
+/**
+ * "7:00 PM" or "19:00", in the device's time zone: the hour where the user is, so no zone is
+ * written. A traveller sees their own local time, not the event city's (the feed has no zone).
+ */
 export function formatEventTime(
   timestamp: number,
   format: DateFormat = {},
@@ -91,7 +94,7 @@ const FORMAT_OPTIONS = {
   },
   monthDay: { month: "long", day: "numeric" },
   monthDayYear: { month: "long", day: "numeric", year: "numeric" },
-  time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+  time: { hour: "numeric", minute: "2-digit" },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 const formatters = new Map<string, Intl.DateTimeFormat>();

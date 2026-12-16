@@ -86,13 +86,13 @@ describe("formatEventDate", () => {
 describe("formatEventTime", () => {
   const summerEvening = Date.UTC(2026, 6, 29, 18);
 
-  it("writes the time with its time zone", () => {
+  it("writes the time in the given time zone, without naming it", () => {
     expect(
       formatEventTime(summerEvening, {
         locale: "en-US",
         timeZone: "Europe/Paris",
       }),
-    ).toMatch(/^8:00\sPM GMT\+2$/);
+    ).toMatch(/^8:00\sPM$/);
   });
 
   it("follows the user locale", () => {
@@ -101,7 +101,7 @@ describe("formatEventTime", () => {
         locale: "fr-FR",
         timeZone: "Europe/Paris",
       }),
-    ).toBe("20:00 UTC+2");
+    ).toBe("20:00");
   });
 
   it("follows the device 24-hour setting over the locale", () => {
@@ -111,7 +111,7 @@ describe("formatEventTime", () => {
         timeZone: "Europe/Paris",
         hour12: false,
       }),
-    ).toBe("20:00 GMT+2");
+    ).toBe("20:00");
   });
 });
 

@@ -18,7 +18,7 @@ describe("EventCard", () => {
     await render(<EventCard event={event()} dateFormat={dateFormat} />);
 
     expect(screen.getByText("Sunday, September 26, 2027")).toBeOnTheScreen();
-    expect(screen.getByText(/^Dinner · 6:00\sPM UTC$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Dinner · 6:00\sPM$/)).toBeOnTheScreen();
     expect(screen.getByText("11th, Paris")).toBeOnTheScreen();
   });
 
@@ -75,7 +75,7 @@ describe("EventCard", () => {
 
     const card = screen.getByRole("button");
     expect(card.props.accessibilityLabel).toMatch(
-      /^Dinner, Sunday, September 26, 2027 at 6:00\sPM UTC\. 11th, Paris\. 10 spots left, 40 of 50 booked\. Upcoming$/,
+      /^Dinner, Sunday, September 26, 2027 at 6:00\sPM\. 11th, Paris\. 10 spots left, 40 of 50 booked\. Upcoming$/,
     );
     expect(card.props.accessibilityHint).toBe("Opens the event");
   });
@@ -103,7 +103,7 @@ describe("EventCard", () => {
     );
 
     expect(screen.getByText("Dimanche 26 septembre 2027")).toBeOnTheScreen();
-    expect(screen.getByText("Dîner · 18:00 UTC")).toBeOnTheScreen();
+    expect(screen.getByText("Dîner · 18:00")).toBeOnTheScreen();
     expect(screen.getByText("Annulé")).toBeOnTheScreen();
     expect(screen.getByText("40 sur 50 réservées")).toBeOnTheScreen();
   });

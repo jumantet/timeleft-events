@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { event } from "../../../test/fixtures/events";
 import { setDeviceLanguage } from "../../../test/localization";
@@ -102,5 +102,28 @@ describe("EventList", () => {
       "La semaine prochaine",
       "Semaine du 4 janvier 2027",
     ]);
+  });
+
+  it("ends with a spinner and asks for more while more events follow", async () => {
+    const onEndReached = jest.fn();
+    await render(
+      <EventList
+        events={events}
+        dateFormat={dateFormat}
+        hasMore
+        onEndReached={onEndReached}
+      />,
+    );
+
+    await fireEvent(screen.getByTestId("event-list"), "endReached");
+
+    expect(screen.getByLabelText("Loading more events")).toBeOnTheScreen();
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no spinner once every event is there", async () => {
+    await render(<EventList events={events} dateFormat={dateFormat} />);
+
+    expect(screen.queryByLabelText("Loading more events")).toBeNull();
   });
 });
