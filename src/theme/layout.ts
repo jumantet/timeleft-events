@@ -8,10 +8,10 @@ export const spacing = {
   lg: 16,
   xl: 20,
   xxl: 24,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
-  '6xl': 64,
+  "3xl": 32,
+  "4xl": 40,
+  "5xl": 48,
+  "6xl": 64,
 } as const;
 
 /** Recurring layout distances. */
@@ -19,7 +19,7 @@ export const layout = {
   screenPadding: spacing.md,
   cardGap: spacing.md,
   cardPadding: spacing.lg,
-  sectionGap: spacing['3xl'],
+  sectionGap: spacing["3xl"],
 } as const;
 
 export const radius = {

@@ -3,35 +3,35 @@
  * Components use `colors` (semantic) and `categoryColors`; `palette` is for defining tokens only.
  */
 export const palette = {
-  white: '#FFFFFF',
-  black: '#000000',
+  white: "#FFFFFF",
+  black: "#000000",
 
-  sand50: '#FFFFFF',
-  sand100: '#FAF9F4',
-  sand200: '#F8F5EE',
-  sand300: '#F1E8DF',
-  sand400: '#ECE5DD',
-  sand500: '#DFD8CE',
-  sand600: '#B2ADA7',
+  sand50: "#FFFFFF",
+  sand100: "#FAF9F4",
+  sand200: "#F8F5EE",
+  sand300: "#F1E8DF",
+  sand400: "#ECE5DD",
+  sand500: "#DFD8CE",
+  sand600: "#B2ADA7",
 
-  ink300: '#928B85',
-  ink400: '#85807A',
-  ink500: '#575556',
-  ink900: '#111111',
-  ink1000: '#000000',
+  ink300: "#928B85",
+  ink400: "#85807A",
+  ink500: "#575556",
+  ink900: "#111111",
+  ink1000: "#000000",
 
-  orange100: '#FEEAE1',
-  orange500: '#FF7500',
-  pink400: '#FF80B8',
-  green100: '#D5F7DE',
-  green200: '#B4EEC8',
-  green500: '#00BC7C',
-  green900: '#002103',
-  blue100: '#DFF0FF',
-  blue500: '#07B5F4',
-  violet100: '#EBE9FF',
-  violet500: '#907FFF',
-  red500: '#E60700',
+  orange100: "#FEEAE1",
+  orange500: "#FF7500",
+  pink400: "#FF80B8",
+  green100: "#D5F7DE",
+  green200: "#B4EEC8",
+  green500: "#00BC7C",
+  green900: "#002103",
+  blue100: "#DFF0FF",
+  blue500: "#07B5F4",
+  violet100: "#EBE9FF",
+  violet500: "#907FFF",
+  red500: "#E60700",
 } as const;
 
 export const colors = {
@@ -42,7 +42,7 @@ export const colors = {
     callout: palette.sand100,
     disabled: palette.sand600,
     inverse: palette.ink900,
-    scrim: 'rgba(0, 0, 0, 0.5)',
+    scrim: "rgba(0, 0, 0, 0.5)",
   },
   text: {
     primary: palette.ink1000,
@@ -76,10 +76,13 @@ export const colors = {
   },
 } as const;
 
-export type EventCategory = 'dinner' | 'drinks' | 'run' | 'coffee';
+export type EventCategory = "dinner" | "drinks" | "run" | "coffee";
 
 /** Each event category is an icon color on a pale tile. */
-export const categoryColors: Record<EventCategory, { icon: string; tile: string }> = {
+export const categoryColors: Record<
+  EventCategory,
+  { icon: string; tile: string }
+> = {
   dinner: { icon: palette.orange500, tile: palette.orange100 },
   drinks: { icon: palette.green500, tile: palette.green100 },
   run: { icon: palette.blue500, tile: palette.blue100 },

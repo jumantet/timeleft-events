@@ -33,7 +33,15 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Timeleft Events uses your location to show the city you are in."
+        }
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true

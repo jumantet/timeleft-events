@@ -1,9 +1,9 @@
-import { eventSchema, type TimeleftEvent } from '@/types/event';
+import { eventSchema, type TimeleftEvent } from "@/types/event";
 
 /** Why an item of the feed was left out. */
 export type FeedIssue =
-  | { kind: 'invalid'; index: number; id: string | null; fields: string[] }
-  | { kind: 'duplicate'; index: number; id: string };
+  | { kind: "invalid"; index: number; id: string | null; fields: string[] }
+  | { kind: "duplicate"; index: number; id: string };
 
 export type EventsFeed = {
   events: TimeleftEvent[];
@@ -24,17 +24,19 @@ export function parseEventsFeed(items: readonly unknown[]): EventsFeed {
     const result = eventSchema.safeParse(item);
     if (!result.success) {
       issues.push({
-        kind: 'invalid',
+        kind: "invalid",
         index,
         id: readId(item),
-        fields: [...new Set(result.error.issues.map((issue) => issue.path.join('.')))],
+        fields: [
+          ...new Set(result.error.issues.map((issue) => issue.path.join("."))),
+        ],
       });
       return;
     }
 
     const event = result.data;
     if (seenIds.has(event.id)) {
-      issues.push({ kind: 'duplicate', index, id: event.id });
+      issues.push({ kind: "duplicate", index, id: event.id });
       return;
     }
     seenIds.add(event.id);
@@ -45,6 +47,6 @@ export function parseEventsFeed(items: readonly unknown[]): EventsFeed {
 }
 
 function readId(item: unknown): string | null {
-  if (typeof item !== 'object' || item === null || !('id' in item)) return null;
-  return typeof item.id === 'string' ? item.id : null;
+  if (typeof item !== "object" || item === null || !("id" in item)) return null;
+  return typeof item.id === "string" ? item.id : null;
 }

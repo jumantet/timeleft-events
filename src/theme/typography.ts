@@ -1,9 +1,9 @@
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
-import { Newsreader_700Bold } from '@expo-google-fonts/newsreader/700Bold';
-import type { TextStyle } from 'react-native';
+import { Figtree_400Regular } from "@expo-google-fonts/figtree/400Regular";
+import { Figtree_500Medium } from "@expo-google-fonts/figtree/500Medium";
+import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
+import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
+import { Newsreader_700Bold } from "@expo-google-fonts/newsreader/700Bold";
+import type { TextStyle } from "react-native";
 
 /**
  * Fonts loaded at runtime by the root layout, so they work the same on iOS, Android and the web.
@@ -19,14 +19,18 @@ export const fontAssets = {
 };
 
 export const fonts = {
-  sansRegular: 'Figtree_400Regular',
-  sansMedium: 'Figtree_500Medium',
-  sansSemiBold: 'Figtree_600SemiBold',
-  serifRegular: 'Newsreader_400Regular',
-  serifBold: 'Newsreader_700Bold',
+  sansRegular: "Figtree_400Regular",
+  sansMedium: "Figtree_500Medium",
+  sansSemiBold: "Figtree_600SemiBold",
+  serifRegular: "Newsreader_400Regular",
+  serifBold: "Newsreader_700Bold",
 } as const satisfies Record<string, keyof typeof fontAssets>;
 
-const style = (fontFamily: string, fontSize: number, lineHeight: number): TextStyle => ({
+const style = (
+  fontFamily: string,
+  fontSize: number,
+  lineHeight: number,
+): TextStyle => ({
   fontFamily,
   fontSize,
   lineHeight,

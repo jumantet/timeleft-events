@@ -17,32 +17,32 @@ Fonts can't be identified from screenshots: the families below are stand-ins unt
 
 ### Primitives
 
-| Token | Hex | Seen on |
-| --- | --- | --- |
-| `sand.50` | `#FFFFFF` | cards, inputs, secondary buttons |
-| `sand.100` | `#FAF9F4` | info callout |
-| `sand.200` | `#F8F5EE` | **app background**, tab bar, sheets |
-| `sand.300` | `#F1E8DF` | filter chips |
-| `sand.400` | `#ECE5DD` | input border, card hairline |
-| `sand.500` | `#DFD8CE` | dividers, secondary-button border |
-| `sand.600` | `#B2ADA7` | disabled button fill |
-| `ink.300` | `#928B85` | disabled label |
-| `ink.400` | `#85807A` | tertiary text, legal links |
-| `ink.500` | `#575556` | secondary text (times, meta) |
-| `ink.900` | `#111111` | primary button, arrow buttons, icons |
-| `ink.1000` | `#000000` | titles, body |
-| `orange.500` | `#FF7500` | Dinner category, brand accent |
-| `orange.100` | `#FEEAE1` | Dinner tile |
-| `pink.400` | `#FF80B8` | gradient end |
-| `green.500` | `#00BC7C` | Drinks category, success |
-| `green.100` | `#D5F7DE` | Drinks tile, success toast |
-| `green.200` | `#B4EEC8` | "Save 33%" badge |
-| `green.900` | `#002103` | badge label |
-| `blue.500` | `#07B5F4` | Run category, info links |
-| `blue.100` | `#DFF0FF` | Run tile |
-| `violet.500` | `#907FFF` | Coffee category |
-| `violet.100` | `#EBE9FF` | Coffee tile |
-| `red.500` | `#E60700` | destructive text ("Cancel presence") |
+| Token        | Hex       | Seen on                              |
+| ------------ | --------- | ------------------------------------ |
+| `sand.50`    | `#FFFFFF` | cards, inputs, secondary buttons     |
+| `sand.100`   | `#FAF9F4` | info callout                         |
+| `sand.200`   | `#F8F5EE` | **app background**, tab bar, sheets  |
+| `sand.300`   | `#F1E8DF` | filter chips                         |
+| `sand.400`   | `#ECE5DD` | input border, card hairline          |
+| `sand.500`   | `#DFD8CE` | dividers, secondary-button border    |
+| `sand.600`   | `#B2ADA7` | disabled button fill                 |
+| `ink.300`    | `#928B85` | disabled label                       |
+| `ink.400`    | `#85807A` | tertiary text, legal links           |
+| `ink.500`    | `#575556` | secondary text (times, meta)         |
+| `ink.900`    | `#111111` | primary button, arrow buttons, icons |
+| `ink.1000`   | `#000000` | titles, body                         |
+| `orange.500` | `#FF7500` | Dinner category, brand accent        |
+| `orange.100` | `#FEEAE1` | Dinner tile                          |
+| `pink.400`   | `#FF80B8` | gradient end                         |
+| `green.500`  | `#00BC7C` | Drinks category, success             |
+| `green.100`  | `#D5F7DE` | Drinks tile, success toast           |
+| `green.200`  | `#B4EEC8` | "Save 33%" badge                     |
+| `green.900`  | `#002103` | badge label                          |
+| `blue.500`   | `#07B5F4` | Run category, info links             |
+| `blue.100`   | `#DFF0FF` | Run tile                             |
+| `violet.500` | `#907FFF` | Coffee category                      |
+| `violet.100` | `#EBE9FF` | Coffee tile                          |
+| `red.500`    | `#E60700` | destructive text ("Cancel presence") |
 
 ### Semantic (what components use)
 
@@ -62,22 +62,22 @@ feedback.success.bg   green.100    feedback.success.fg   green.500
 
 Each category is a pair: an icon color on a pale tile (56 pt, radius 14).
 
-| Category | Icon | Tile |
-| --- | --- | --- |
-| Dinner | `orange.500` | `orange.100` |
-| Drinks | `green.500` | `green.100` |
-| Run | `blue.500` | `blue.100` |
-| Coffee | `violet.500` | `violet.100` |
+| Category | Icon         | Tile         |
+| -------- | ------------ | ------------ |
+| Dinner   | `orange.500` | `orange.100` |
+| Drinks   | `green.500`  | `green.100`  |
+| Run      | `blue.500`   | `blue.100`   |
+| Coffee   | `violet.500` | `violet.100` |
 
 ### Gradients
 
-| Token | Stops | Used for |
-| --- | --- | --- |
-| `gradient.brand` | `#FA7820` → `#FF80B8`, left to right | "Our top picks" badge, highlighted card border, countdown pill border, onboarding progress |
-| `gradient.primaryButton` | `#4C4B49` → `#111111` over the first 35 %, then flat | every primary CTA |
-| `gradient.eventAmbient` | `#FBF2ED` top → `#FCE1D8` → `#F2E7E1`, soft vertical | event detail background |
-| `gradient.gameAmbient` | radial `#FDE2F1` center → `#FBEEE6` edges | ice-breaker game |
-| `gradient.celebration` | `#EEE1D0` → `#F0E1CE`, grainy | "You're all booked!" |
+| Token                    | Stops                                                | Used for                                                                                   |
+| ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `gradient.brand`         | `#FA7820` → `#FF80B8`, left to right                 | "Our top picks" badge, highlighted card border, countdown pill border, onboarding progress |
+| `gradient.primaryButton` | `#4C4B49` → `#111111` over the first 35 %, then flat | every primary CTA                                                                          |
+| `gradient.eventAmbient`  | `#FBF2ED` top → `#FCE1D8` → `#F2E7E1`, soft vertical | event detail background                                                                    |
+| `gradient.gameAmbient`   | radial `#FDE2F1` center → `#FBEEE6` edges            | ice-breaker game                                                                           |
+| `gradient.celebration`   | `#EEE1D0` → `#F0E1CE`, grainy                        | "You're all booked!"                                                                       |
 
 Light theme only: Timeleft has no dark mode (the splash is the one dark screen, `#111111`).
 
@@ -85,21 +85,21 @@ Light theme only: Timeleft has no dark mode (the splash is the one dark screen, 
 
 Two families: an editorial **serif** for big moments and a **sans** for everything else.
 
-| Token | Family | Size / line | Weight | Seen on |
-| --- | --- | --- | --- | --- |
-| `display.xl` | serif | 40 / 44 | bold | "You're all booked!" |
-| `display.l` | serif | 34 / 40 | regular | event title ("Dinner"), paywall title |
-| `display.m` | serif | 30 / 36 | regular | city header ("Singapore"), game question |
-| `title.l` | sans | 26 / 32 | semibold | onboarding question, "Create your account" |
-| `title.m` | sans | 22 / 28 | semibold | section header ("All events", "Restaurant") |
-| `title.s` | sans | 17 / 22 | semibold | card title ("Wednesday, July 29") |
-| `nav` | sans | 16 / 20 | semibold | navigation bar title |
-| `body` | sans | 16 / 22 | regular | paragraphs, card subtitle |
-| `body.strong` | sans | 16 / 22 | semibold | button labels |
-| `callout` | sans | 15 / 20 | regular | meta (date, place), chip in lists |
-| `caption` | sans | 13 / 16 | regular | times ("7:00 PM"), "This week" |
-| `label` | sans | 13 / 16 | medium | filter chips, badges |
-| `tab` | sans | 11 / 13 | medium | tab bar labels |
+| Token         | Family | Size / line | Weight   | Seen on                                     |
+| ------------- | ------ | ----------- | -------- | ------------------------------------------- |
+| `display.xl`  | serif  | 40 / 44     | bold     | "You're all booked!"                        |
+| `display.l`   | serif  | 34 / 40     | regular  | event title ("Dinner"), paywall title       |
+| `display.m`   | serif  | 30 / 36     | regular  | city header ("Singapore"), game question    |
+| `title.l`     | sans   | 26 / 32     | semibold | onboarding question, "Create your account"  |
+| `title.m`     | sans   | 22 / 28     | semibold | section header ("All events", "Restaurant") |
+| `title.s`     | sans   | 17 / 22     | semibold | card title ("Wednesday, July 29")           |
+| `nav`         | sans   | 16 / 20     | semibold | navigation bar title                        |
+| `body`        | sans   | 16 / 22     | regular  | paragraphs, card subtitle                   |
+| `body.strong` | sans   | 16 / 22     | semibold | button labels                               |
+| `callout`     | sans   | 15 / 20     | regular  | meta (date, place), chip in lists           |
+| `caption`     | sans   | 13 / 16     | regular  | times ("7:00 PM"), "This week"              |
+| `label`       | sans   | 13 / 16     | medium   | filter chips, badges                        |
+| `tab`         | sans   | 11 / 13     | medium   | tab bar labels                              |
 
 Free fonts (Julian, 2026-12-16): **Newsreader** for the serif and **Figtree** for the sans, from
 `@expo-google-fonts`, loaded at runtime by the root layout so they work on iOS, Android and the web.

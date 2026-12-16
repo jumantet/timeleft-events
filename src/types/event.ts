@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /** The lifecycle statuses the API documents; anything else, or nothing, becomes `unknown`. */
-export const EVENT_STATUSES = ['upcoming', 'past', 'cancelled'] as const;
-export type EventStatus = (typeof EVENT_STATUSES)[number] | 'unknown';
+export const EVENT_STATUSES = ["upcoming", "past", "cancelled"] as const;
+export type EventStatus = (typeof EVENT_STATUSES)[number] | "unknown";
 
 const requiredText = z.string().trim().min(1);
 const seatCount = z.number().int().nonnegative();
@@ -45,5 +45,5 @@ export type TimeleftEvent = z.output<typeof eventSchema>;
 
 function toEventStatus(value: string | null | undefined): EventStatus {
   const status = value?.trim().toLowerCase();
-  return EVENT_STATUSES.find((known) => known === status) ?? 'unknown';
+  return EVENT_STATUSES.find((known) => known === status) ?? "unknown";
 }
