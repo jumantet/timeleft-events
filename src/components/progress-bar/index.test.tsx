@@ -22,4 +22,12 @@ describe("ProgressBar", () => {
 
     expect(screen.getByRole("progressbar")).toHaveAccessibilityValue({ now });
   });
+
+  it("gives its final value to screen readers while it fills up", async () => {
+    await render(<ProgressBar value={0.4} animateIn delay={300} />);
+
+    expect(screen.getByRole("progressbar")).toHaveAccessibilityValue({
+      now: 40,
+    });
+  });
 });

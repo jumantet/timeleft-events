@@ -15,6 +15,15 @@ jest.mock("expo-localization", () => {
   };
 });
 
+// No native safe area in Jest: the library's mock gives every screen the same insets.
+jest.mock(
+  "react-native-safe-area-context",
+  () =>
+    jest.requireActual<{ default: object }>(
+      "react-native-safe-area-context/jest/mock",
+    ).default,
+);
+
 afterEach(() => {
   setDeviceLanguage("en-US");
 });

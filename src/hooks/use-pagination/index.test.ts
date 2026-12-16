@@ -64,4 +64,17 @@ describe("usePagination", () => {
 
     expect(result.current.visible).toHaveLength(100);
   });
+
+  it("keeps its page when the list changes under the same key", async () => {
+    const { result, rerender } = await renderHook(
+      ({ list }: { list: number[] }) => usePagination(list, 50, "dinner"),
+      { initialProps: { list: hundredTwenty } },
+    );
+    await act(() => result.current.loadMore());
+
+    // A refresh: new events, same filters.
+    await rerender({ list: numbers(130) });
+
+    expect(result.current.visible).toHaveLength(100);
+  });
 });

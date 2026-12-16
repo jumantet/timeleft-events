@@ -9,22 +9,24 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Text } from "@/components/text";
-import { colors, radius, sizes, spacing } from "@/theme";
+import { colors, gradients, radius, sizes, spacing } from "@/theme";
 
 export type ButtonProps = {
   label: string;
   onPress: () => void;
+  /** Grey and inert: nothing to do yet (a full event). */
+  disabled?: boolean;
 };
 
 /** Strong ease-out: the press answers at once and settles. */
 const PRESS = { duration: 120, easing: Easing.bezier(0.23, 1, 0.32, 1) };
 
 /**
- * The primary action: an ink pill with white text. It answers the finger as it lands, not when
+ * The primary action: a pill in the design system's dark gradient, with white text. It answers the finger as it lands, not when
  * it lifts: it shrinks to 97 % in 120 ms with a light haptic tap, and grows back on release.
  * With Reduce Motion it dims instead of shrinking. Runs on the UI thread.
  */
-export function Button({ label, onPress }: ButtonProps) {
+export function Button({ label, onPress, disabled = false }: ButtonProps) {
   const reduceMotion = useReducedMotion();
   const pressed = useSharedValue(0);
 
@@ -38,6 +40,8 @@ export function Button({ label, onPress }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       onPressIn={() => {
         pressed.set(withTiming(1, PRESS));
@@ -47,7 +51,13 @@ export function Button({ label, onPress }: ButtonProps) {
       // A finger that drifts a little while pressing still presses.
       pressRetentionOffset={RETENTION}
     >
-      <Animated.View style={[styles.button, style]}>
+      <Animated.View
+        style={[
+          styles.button,
+          disabled ? styles.disabled : gradients.primaryButton,
+          style,
+        ]}
+      >
         <Text variant="bodyStrong" color={colors.text.inverse}>
           {label}
         </Text>
@@ -72,5 +82,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.action.primary,
     alignItems: "center",
     justifyContent: "center",
+  },
+  disabled: {
+    backgroundColor: colors.action.disabled,
   },
 });

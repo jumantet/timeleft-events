@@ -21,6 +21,11 @@ export const gradients = {
     backgroundImage:
       "linear-gradient(90deg, #4C4B49 0%, #111111 35%, #111111 100%)",
   },
+  /** Over the top of a list, under what stays above it: rows fade out as they scroll by. */
+  scrollEdge: {
+    backgroundImage:
+      "linear-gradient(180deg, #F8F5EE 0%, rgba(248, 245, 238, 0.85) 40%, rgba(248, 245, 238, 0) 100%)",
+  },
   /** Event detail background. */
   eventAmbient: {
     backgroundImage:

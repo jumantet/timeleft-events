@@ -9,10 +9,14 @@ import {
 import { event } from "../../../test/fixtures/events";
 import { setDeviceLanguage } from "../../../test/localization";
 import { useEventsFeed } from "@/hooks/use-events-feed";
+import { router } from "expo-router";
 
 import EventsScreen from ".";
 
 jest.mock("@/hooks/use-events-feed");
+// No location in tests: the header shows the logo.
+jest.mock("@/hooks/use-current-city", () => ({ useCurrentCity: () => null }));
+jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 
 const refetch = jest.fn();
 
@@ -97,6 +101,87 @@ describe("EventsScreen", () => {
     await render(<EventsScreen />);
 
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeOnTheScreen();
+  });
+
+  it("opens the event's own screen from its card", async () => {
+    feed({ data: { events: [event({ id: "dinner-1" })] } });
+    await render(<EventsScreen />);
+
+    await userEvent.setup().press(cards()[0]);
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/event/[id]",
+      params: { id: "dinner-1" },
+    });
+  });
+
+  describe("search", () => {
+    const inCityOf = (id: string, type: string, city: string) =>
+      event({
+        id,
+        type,
+        zone: {
+          id: 1,
+          name: null,
+          city: { id: 1, name: city, country: { id: 1, name: "Country" } },
+        },
+      });
+
+    it("finds events by city, whatever the accents and typos", async () => {
+      feed({
+        data: {
+          events: [
+            inCityOf("zurich", "dinner", "Zürich"),
+            inCityOf("paris", "dinner", "Paris"),
+          ],
+        },
+      });
+      await render(<EventsScreen />);
+      const user = userEvent.setup();
+
+      await user.press(screen.getByRole("button", { name: "Search events" }));
+      await user.type(screen.getByLabelText("Search events"), "zurihc");
+
+      expect(cards()).toHaveLength(1);
+      expect(screen.getByText("Zürich")).toBeOnTheScreen();
+    });
+
+    it("finds a type by its French name", async () => {
+      feed({
+        data: {
+          events: [
+            inCityOf("dinner", "dinner", "Paris"),
+            inCityOf("run", "run", "Paris"),
+          ],
+        },
+      });
+      await render(<EventsScreen />);
+      const user = userEvent.setup();
+
+      await user.press(screen.getByRole("button", { name: "Search events" }));
+      await user.type(screen.getByLabelText("Search events"), "diner");
+
+      expect(cards().map((card) => card.props.accessibilityLabel)).toEqual([
+        expect.stringMatching(/^Dinner,/),
+      ]);
+    });
+
+    it("says so when nothing matches, and clears the search", async () => {
+      feed({ data: { events: [inCityOf("paris", "dinner", "Paris")] } });
+      await render(<EventsScreen />);
+      const user = userEvent.setup();
+
+      await user.press(screen.getByRole("button", { name: "Search events" }));
+      await user.type(screen.getByLabelText("Search events"), "tokyo");
+      expect(
+        screen.getByText("No events match your search."),
+      ).toBeOnTheScreen();
+
+      await user.press(
+        screen.getByRole("button", { name: "Clear the filters" }),
+      );
+      expect(cards()).toHaveLength(1);
+    });
   });
 
   describe("pagination", () => {

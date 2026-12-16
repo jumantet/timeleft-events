@@ -47,8 +47,9 @@ export type EventListProps = {
   /** Already in date order (`orderByDate`), as a page of it may be. */
   events: readonly TimeleftEvent[];
   /**
-   * Changes when the list shows other events (first load, another filter, new data), not more
-   * of the same: the rows on screen then fade in again. The next page doesn't replay it.
+   * Changes when the user asks for other events (another search or filter): the list goes
+   * back to its top and the rows fade in again. Neither the next page nor a refresh replays
+   * it. By default, `events`.
    */
   contentKey?: unknown;
   /** The user's date settings, from `useDateFormat`: dates, and the first day of the week. */
@@ -141,6 +142,7 @@ export function EventList({
     <FlashList
       ref={list}
       testID="event-list"
+      showsVerticalScrollIndicator={false}
       data={items}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

@@ -56,6 +56,16 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="event/[id]"
+            options={{
+              // The screen draws its own back arrow over its gradient.
+              headerShown: false,
+              // A native crossfade, on the UI thread; iOS keeps the swipe back.
+              animation: "fade",
+              animationDuration: 250,
+            }}
+          />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

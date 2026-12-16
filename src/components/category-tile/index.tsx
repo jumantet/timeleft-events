@@ -28,10 +28,13 @@ export const CATEGORY_ICONS: Record<EventCategory, LucideIcon> = {
 export type CategoryTileProps = {
   /** `null` for a type the design system has no category for: a neutral tile. */
   category: EventCategory | null;
+  /** `large` for a screen's hero; `medium` in a card. */
+  size?: "medium" | "large";
 };
 
 /** The category's icon on its pale tile. Decorative: the text next to it names the category. */
-export function CategoryTile({ category }: CategoryTileProps) {
+export function CategoryTile({ category, size = "medium" }: CategoryTileProps) {
+  const large = size === "large";
   const Icon = category ? CATEGORY_ICONS[category] : CalendarDays;
   const tint = category
     ? categoryColors[category]
@@ -39,14 +42,25 @@ export function CategoryTile({ category }: CategoryTileProps) {
 
   return (
     <View
-      style={[styles.tile, { backgroundColor: tint.tile }]}
+      style={[
+        styles.tile,
+        large && styles.large,
+        { backgroundColor: tint.tile },
+      ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Icon color={tint.icon} size={iconSize.xl} strokeWidth={2.25} />
+      <Icon
+        color={tint.icon}
+        size={large ? LARGE_ICON : iconSize.xl}
+        strokeWidth={large ? 2 : 2.25}
+      />
     </View>
   );
 }
+
+/** The hero tile is twice the card's, its icon in proportion. */
+const LARGE_ICON = iconSize.xl * 1.6;
 
 const styles = StyleSheet.create({
   tile: {
@@ -55,5 +69,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
+  },
+  large: {
+    width: sizes.iconTile * 1.6,
+    height: sizes.iconTile * 1.6,
+    borderRadius: radius.lg,
   },
 });
