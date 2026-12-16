@@ -43,6 +43,15 @@ xcrun simctl openurl booted "exp://127.0.0.1:8081/--/event/evt_113"
 
 In a development or store build the same link is `timeleftevents://event/evt_113`.
 
+**Expo Go limitation (iOS): open the link with the app already running.** If Expo Go is closed
+when the link arrives, the app starts on the event list instead of the event. On iOS, Expo Router
+(58.1) picks the first screen from `Linking.getLinkingURL()`, which is synchronous. Expo Go, which
+receives the link and then loads the project, only passes it on asynchronously (through
+`Linking.getInitialURL()`), so the router falls back to `/`. While the app is running, a link
+arrives as an event and opens the event screen. In a development build (`npx expo run:ios`) the app
+receives the link itself, so a link opened cold goes straight to the event; I checked both cases
+on the iOS Simulator. I didn't add a workaround in app code for an Expo Go-only gap.
+
 ---
 
 ## What's in it, story by story
@@ -56,7 +65,7 @@ In a development or store build the same link is `timeleftevents://event/evt_113
 | Tap into an event                                                  | An event screen with what, when, where and how full, plus a booking bar: **Book** (says booking is coming: there's no booking API), **Join the waitlist** once full (local state only, with haptics), disabled once the event is over.                                                                                                                                                        |
 | See when an event takes place                                      | Full date and time in the device's language, time zone, 12/24-hour setting and first day of the week. The year appears only when it isn't the current one.                                                                                                                                                                                                                                    |
 | Share a single event                                               | Native share sheet with a short message and a deep link. On the web, where there's no share sheet, the link is copied.                                                                                                                                                                                                                                                                        |
-| Open an event a friend shared                                      | `event/[id]` is an Expo Router route, so the link opens it directly. Opened cold, it loads the feed first. An unknown id says so and offers a way back to the list. Back from a link opened directly goes to the list.                                                                                                                                                                        |
+| Open an event a friend shared                                      | `event/[id]` is an Expo Router route, so the link opens it directly. Opened cold, it loads the feed first (in a build; Expo Go on iOS starts on the list, see [Opening a shared event](#opening-a-shared-event)). An unknown id says so and offers a way back to the list. Back from a link opened directly goes to the list.                                                                 |
 | Refresh to see the latest availability                             | Pull to refresh (with a light haptic). The feed also refetches when the app comes back to the foreground, if it's older than a minute. A failed refresh keeps the list on screen.                                                                                                                                                                                                             |
 | Lightweight summary of event statuses                              | **Not built** (see [Questions](#questions-and-ambiguities-in-the-brief)).                                                                                                                                                                                                                                                                                                                     |
 
